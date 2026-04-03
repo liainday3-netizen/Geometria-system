@@ -96,7 +96,7 @@ export default function Dashboard() {
 
   if (statusLoading) {
     return (
-      <div className="h-screen bg-background text-foreground font-mono flex flex-col items-center justify-center gap-3">
+      <div className="h-full bg-background text-foreground font-mono flex flex-col items-center justify-center gap-3">
         <Activity className="w-10 h-10 text-primary animate-pulse" data-testid="status-loading-icon" />
         <p className="text-primary tracking-widest text-xs" data-testid="status-loading-text">INITIALIZING SYSTEM...</p>
       </div>
@@ -105,7 +105,7 @@ export default function Dashboard() {
 
   if (!status) {
     return (
-      <div className="h-screen bg-background text-foreground font-mono flex flex-col items-center justify-center gap-3">
+      <div className="h-full bg-background text-foreground font-mono flex flex-col items-center justify-center gap-3">
         <AlertTriangle className="w-10 h-10 text-destructive" data-testid="status-offline-icon" />
         <p className="text-destructive tracking-widest text-xs" data-testid="status-offline-text">SYSTEM OFFLINE — API UNREACHABLE</p>
       </div>
@@ -141,7 +141,7 @@ export default function Dashboard() {
   const controlsDisabled = hardStopTriggered || pauseMutation.isPending || resumeMutation.isPending;
 
   return (
-    <div className="h-screen bg-background text-foreground font-mono flex flex-col overflow-hidden relative">
+    <div className="h-full bg-background text-foreground font-mono flex flex-col overflow-hidden relative">
       <div className="scanline pointer-events-none" />
 
       {/* Header */}
@@ -234,10 +234,10 @@ export default function Dashboard() {
       </header>
 
       {/* Main grid — fills remaining height */}
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-0 overflow-hidden relative z-10">
+      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-0 overflow-hidden relative z-10 min-h-0">
 
         {/* Left column */}
-        <aside className="border-r border-border/50 overflow-y-auto flex flex-col gap-0 divide-y divide-border/30">
+        <aside className="border-r border-border/50 overflow-y-auto flex flex-col gap-0 divide-y divide-border/30 h-full">
 
           {/* Hard Stop Alert */}
           {hardStopTriggered && (
@@ -395,7 +395,7 @@ export default function Dashboard() {
         </aside>
 
         {/* Right column: execution log */}
-        <section className="flex flex-col overflow-hidden">
+        <section className="flex flex-col overflow-hidden h-full">
           <div className="flex items-center justify-between px-5 py-3 border-b border-border/30 shrink-0">
             <div className="flex items-center gap-2 text-[10px] text-muted-foreground tracking-widest">
               <Terminal className="w-3.5 h-3.5 text-primary" />
@@ -407,7 +407,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="flex-1 overflow-auto" data-testid="section-trades">
+          <div className="flex-1 overflow-auto relative" data-testid="section-trades">
             {tradesLoading ? (
               <div className="p-5 space-y-3">
                 {[1, 2, 3, 4, 5].map((i) => (
@@ -415,7 +415,7 @@ export default function Dashboard() {
                 ))}
               </div>
             ) : trades.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-3">
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-3">
                 <Activity className="w-8 h-8 opacity-30" />
                 <p className="text-xs tracking-widest uppercase" data-testid="text-empty-trades">
                   System warming up...

@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { type Request, type Response, Router, type IRouter } from "express";
 import { stateManager } from "../bot/state-manager";
 import {
   GetSystemStatusResponse,
@@ -8,6 +8,21 @@ import {
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+
+function requireControlKey(req: Request, res: Response, next: () => void): void {
+  const configuredKey = process.env["GEOMETRIA_CONTROL_KEY"];
+  if (!configuredKey) {
+    next();
+    return;
+  }
+  const authHeader = req.headers["authorization"] ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (token !== configuredKey) {
+    res.status(401).json({ error: "Unauthorized — invalid or missing GEOMETRIA_CONTROL_KEY" });
+    return;
+  }
+  next();
+}
 
 router.get("/system-status", (_req, res) => {
   const state = stateManager.getState();
@@ -54,7 +69,7 @@ router.get("/trades", (req, res) => {
   res.json(data);
 });
 
-router.post("/system/pause", (_req, res) => {
+router.post("/system/pause", requireControlKey, (_req, res) => {
   stateManager.setPaused(true);
   const data = PauseSystemResponse.parse({
     success: true,
@@ -63,7 +78,7 @@ router.post("/system/pause", (_req, res) => {
   res.json(data);
 });
 
-router.post("/system/resume", (_req, res) => {
+router.post("/system/resume", requireControlKey, (_req, res) => {
   const state = stateManager.getState();
   if (state.hardStopTriggered) {
     const data = ResumeSystemResponse.parse({

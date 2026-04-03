@@ -84,6 +84,7 @@ Crypto arbitrage bot running as a background TypeScript worker inside the Expres
   - `OKX_API_KEY` / `OKX_SECRET` / `OKX_PASSPHRASE`
 - Without credentials, bot runs in price-scan-only mode (no trades executed)
 - Starting capital: $20.00 | Hard stop: $12.50
+- **Control endpoint auth**: Set `GEOMETRIA_CONTROL_KEY` env var to require Bearer token on POST /system/pause and POST /system/resume. If unset, endpoints are open (local dev mode).
 
 ### Dashboard (`artifacts/geometria-dashboard`)
 
