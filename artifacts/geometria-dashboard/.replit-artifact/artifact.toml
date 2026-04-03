@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "GEOMETRIA Dashboard"
+version = "1.0.0"
+id = "artifacts/geometria-dashboard"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22151
+
+[services.development]
+run = "pnpm --filter @workspace/geometria-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/geometria-dashboard", "run", "build" ]
+publicDir = "artifacts/geometria-dashboard/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22151"
+BASE_PATH = "/"

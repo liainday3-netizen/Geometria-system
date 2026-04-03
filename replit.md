@@ -21,7 +21,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server + GEOMETRIA trading bot
+│   └── geometria-dashboard/ # React/Vite live trading dashboard
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -61,6 +62,37 @@ Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` 
 - `pnpm --filter @workspace/api-server run dev` — run the dev server
 - `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
 - Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+
+## GEOMETRIA Trading System
+
+### Overview
+
+Crypto arbitrage bot running as a background TypeScript worker inside the Express server.
+
+- **Bot modules** (`artifacts/api-server/src/bot/`):
+  - `config.ts` — risk parameters ($12.50 hard stop, 5% max risk, $3 daily loss limit)
+  - `types.ts` — BotState, TradeRecord, ExchangePrice interfaces
+  - `state-manager.ts` — file-based state persistence to `/tmp/geometria/`
+  - `exchanges.ts` — ccxt integration for Binance, Bybit, KuCoin, OKX
+  - `scanner.ts` — opportunity detection (price spread scanning)
+  - `executor.ts` — trade execution with risk checks
+  - `core.ts` — main bot loop (5s scan interval), risk enforcement
+- **Exchange credentials** (set in env vars to activate live trading):
+  - `BINANCE_API_KEY` / `BINANCE_API_SECRET`
+  - `BYBIT_API_KEY` / `BYBIT_API_SECRET`
+  - `KUCOIN_API_KEY` / `KUCOIN_API_SECRET` / `KUCOIN_PASSPHRASE`
+  - `OKX_API_KEY` / `OKX_API_SECRET` / `OKX_PASSPHRASE`
+- Without credentials, bot runs in price-scan-only mode (no trades executed)
+- Starting capital: $20.00 | Hard stop: $12.50
+
+### Dashboard (`artifacts/geometria-dashboard`)
+
+React + Vite SPA polling every 5s.
+
+- Dark terminal aesthetic with cyan primary accent
+- Shows balance progress bar (hard stop → start), P&L, win rate, daily loss limit
+- Pause/Resume controls, hard stop alert, cooldown countdown
+- Recent trade execution log
 
 ### `lib/db` (`@workspace/db`)
 

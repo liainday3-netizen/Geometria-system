@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GEOMETRIA Trading System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: trading
+    description: GEOMETRIA trading system
 paths:
   /healthz:
     get:
@@ -24,6 +26,78 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /system-status:
+    get:
+      operationId: getSystemStatus
+      tags: [trading]
+      summary: Get system status
+      description: Returns the current state of the GEOMETRIA trading bot
+      responses:
+        "200":
+          description: System status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetSystemStatusResponse"
+
+  /trades:
+    get:
+      operationId: getTrades
+      tags: [trading]
+      summary: Get trade history
+      description: Returns recent trade history
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of trades to return
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 200
+      responses:
+        "200":
+          description: Trade history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetTradesResponse"
+
+  /system/pause:
+    post:
+      operationId: pauseSystem
+      tags: [trading]
+      summary: Pause trading
+      description: Pauses the trading bot (no new trades will be executed)
+      responses:
+        "200":
+          description: System paused
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PauseSystemResponse"
+
+  /system/resume:
+    post:
+      operationId: resumeSystem
+      tags: [trading]
+      summary: Resume trading
+      description: Resumes the trading bot
+      responses:
+        "200":
+          description: System resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeSystemResponse"
+        "400":
+          description: Cannot resume (e.g. hard stop triggered)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeSystemResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +108,148 @@ components:
       required:
         - status
 
+    TradeRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+        pair:
+          type: string
+        buyExchange:
+          type: string
+        sellExchange:
+          type: string
+        buyPrice:
+          type: number
+        sellPrice:
+          type: number
+        size:
+          type: number
+        expectedProfitPct:
+          type: number
+        status:
+          type: string
+          enum: [pending, executed, failed]
+        actualProfit:
+          type: number
+        fees:
+          type: number
+        netPnl:
+          type: number
+      required:
+        - id
+        - timestamp
+        - pair
+        - buyExchange
+        - sellExchange
+        - buyPrice
+        - sellPrice
+        - size
+        - expectedProfitPct
+        - status
+        - actualProfit
+        - fees
+        - netPnl
+
+    GetSystemStatusResponse:
+      type: object
+      properties:
+        currentBalance:
+          type: number
+        startingCapital:
+          type: number
+        pnl:
+          type: number
+        pnlPct:
+          type: number
+        dailyLoss:
+          type: number
+        dailyLossLimit:
+          type: number
+        hardStopBalance:
+          type: number
+        consecutiveLosses:
+          type: number
+        totalTrades:
+          type: integer
+        winningTrades:
+          type: integer
+        losingTrades:
+          type: integer
+        winRate:
+          type: number
+        lastTradeTime:
+          type: string
+          nullable: true
+        inCooldown:
+          type: boolean
+        cooldownUntil:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+        paused:
+          type: boolean
+        hardStopTriggered:
+          type: boolean
+        exchanges:
+          type: array
+          items:
+            type: string
+      required:
+        - currentBalance
+        - startingCapital
+        - pnl
+        - pnlPct
+        - dailyLoss
+        - dailyLossLimit
+        - hardStopBalance
+        - consecutiveLosses
+        - totalTrades
+        - winningTrades
+        - losingTrades
+        - winRate
+        - lastTradeTime
+        - inCooldown
+        - cooldownUntil
+        - active
+        - paused
+        - hardStopTriggered
+        - exchanges
+
+    GetTradesResponse:
+      type: object
+      properties:
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/TradeRecord"
+        total:
+          type: integer
+      required:
+        - trades
+        - total
+
+    PauseSystemResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    ResumeSystemResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
