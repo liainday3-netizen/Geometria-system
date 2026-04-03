@@ -1,8 +1,8 @@
-import ccxt from "ccxt";
+import ccxt, { type Exchange } from "ccxt";
 import { logger } from "../lib/logger";
 import { EXCHANGE_CREDENTIALS } from "./config";
 
-export type ExchangeInstance = ccxt.Exchange;
+export type ExchangeInstance = Exchange;
 
 let _exchanges: Record<string, ExchangeInstance> = {};
 
@@ -65,7 +65,8 @@ export async function fetchBalance(
 ): Promise<number> {
   try {
     const balances = await exchange.fetchBalance();
-    return (balances["free"] as Record<string, number>)[currency] ?? 0;
+    const free = balances["free"] as unknown as Record<string, number | undefined>;
+    return free[currency] ?? 0;
   } catch (err) {
     logger.error({ err }, "Failed to fetch balance");
     return 0;

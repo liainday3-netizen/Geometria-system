@@ -35,12 +35,12 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
 
   const { data: status, isLoading: statusLoading } = useGetSystemStatus({
-    query: { refetchInterval: 5000 }
+    query: { refetchInterval: 5000, queryKey: getGetSystemStatusQueryKey() }
   });
 
   const { data: tradesData, isLoading: tradesLoading } = useGetTrades(
     { limit: 50 },
-    { query: { refetchInterval: 5000 } }
+    { query: { refetchInterval: 5000, queryKey: getGetTradesQueryKey({ limit: 50 }) } }
   );
 
   const pauseMutation = usePauseSystem();

@@ -78,10 +78,10 @@ Crypto arbitrage bot running as a background TypeScript worker inside the Expres
   - `executor.ts` — trade execution with risk checks
   - `core.ts` — main bot loop (5s scan interval), risk enforcement
 - **Exchange credentials** (set in env vars to activate live trading):
-  - `BINANCE_API_KEY` / `BINANCE_API_SECRET`
-  - `BYBIT_API_KEY` / `BYBIT_API_SECRET`
-  - `KUCOIN_API_KEY` / `KUCOIN_API_SECRET` / `KUCOIN_PASSPHRASE`
-  - `OKX_API_KEY` / `OKX_API_SECRET` / `OKX_PASSPHRASE`
+  - `BINANCE_API_KEY` / `BINANCE_SECRET`
+  - `BYBIT_API_KEY` / `BYBIT_SECRET`
+  - `KUCOIN_API_KEY` / `KUCOIN_SECRET` / `KUCOIN_PASSPHRASE`
+  - `OKX_API_KEY` / `OKX_SECRET` / `OKX_PASSPHRASE`
 - Without credentials, bot runs in price-scan-only mode (no trades executed)
 - Starting capital: $20.00 | Hard stop: $12.50
 
