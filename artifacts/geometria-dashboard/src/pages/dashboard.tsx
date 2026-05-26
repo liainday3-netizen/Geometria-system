@@ -131,6 +131,7 @@ export default function Dashboard() {
     paused,
     hardStopTriggered,
     exchanges,
+    paperTrading,
   } = status;
 
   const isProfit = pnl >= 0;
@@ -162,6 +163,16 @@ export default function Dashboard() {
         </div>
 
         <div className="flex items-center gap-3">
+          {paperTrading && (
+            <Badge
+              variant="outline"
+              className="rounded-none uppercase tracking-wider px-3 py-1 border-yellow-500/70 text-yellow-400 bg-yellow-500/10 text-[10px]"
+              data-testid="badge-paper-mode"
+            >
+              ◈ PAPER
+            </Badge>
+          )}
+
           <div
             className="flex items-center gap-1.5 text-xs bg-card border border-border px-2.5 py-1.5"
             data-testid="status-node-count"
@@ -472,31 +483,38 @@ export default function Dashboard() {
                         {trade.netPnl > 0 ? "+" : ""}{trade.netPnl.toFixed(4)}
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap">
-                        {trade.status === "executed" ? (
-                          <Badge
-                            variant="outline"
-                            className="rounded-none border-chart-2 text-chart-2 text-[9px] px-1.5 py-0"
-                            data-testid={`badge-status-${index}`}
-                          >
-                            EXEC
-                          </Badge>
-                        ) : trade.status === "failed" ? (
-                          <Badge
-                            variant="outline"
-                            className="rounded-none border-destructive text-destructive text-[9px] px-1.5 py-0"
-                            data-testid={`badge-status-${index}`}
-                          >
-                            FAIL
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className="rounded-none border-chart-3 text-chart-3 text-[9px] px-1.5 py-0 animate-pulse"
-                            data-testid={`badge-status-${index}`}
-                          >
-                            PEND
-                          </Badge>
-                        )}
+                        <div className="flex items-center justify-end gap-1.5">
+                          {trade.paper && (
+                            <span className="text-[9px] text-yellow-400/70 tracking-wider font-mono">
+                              PAPER
+                            </span>
+                          )}
+                          {trade.status === "executed" ? (
+                            <Badge
+                              variant="outline"
+                              className="rounded-none border-chart-2 text-chart-2 text-[9px] px-1.5 py-0"
+                              data-testid={`badge-status-${index}`}
+                            >
+                              EXEC
+                            </Badge>
+                          ) : trade.status === "failed" ? (
+                            <Badge
+                              variant="outline"
+                              className="rounded-none border-destructive text-destructive text-[9px] px-1.5 py-0"
+                              data-testid={`badge-status-${index}`}
+                            >
+                              FAIL
+                            </Badge>
+                          ) : (
+                            <Badge
+                              variant="outline"
+                              className="rounded-none border-chart-3 text-chart-3 text-[9px] px-1.5 py-0 animate-pulse"
+                              data-testid={`badge-status-${index}`}
+                            >
+                              PEND
+                            </Badge>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

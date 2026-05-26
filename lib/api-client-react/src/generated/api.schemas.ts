@@ -32,6 +32,7 @@ export interface TradeRecord {
   actualProfit: number;
   fees: number;
   netPnl: number;
+  paper: boolean;
 }
 
 export interface GetSystemStatusResponse {
@@ -54,6 +55,7 @@ export interface GetSystemStatusResponse {
   paused: boolean;
   hardStopTriggered: boolean;
   exchanges: string[];
+  paperTrading: boolean;
 }
 
 export interface GetTradesResponse {

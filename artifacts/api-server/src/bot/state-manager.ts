@@ -4,6 +4,7 @@ import { logger } from "../lib/logger";
 import { CONFIG } from "./config";
 import type { SystemState, Trade } from "./types";
 
+
 const STATE_FILE = path.join(CONFIG.DATA_DIR, "system_state.json");
 const TRADES_FILE = path.join(CONFIG.DATA_DIR, "trade_history.jsonl");
 
@@ -27,6 +28,7 @@ const DEFAULT_STATE: SystemState = {
   dailyResetDate: new Date().toISOString().split("T")[0] ?? "",
   exchanges: [],
   hardStopTriggered: false,
+  paperTrading: CONFIG.PAPER_TRADING,
 };
 
 class StateManager {
@@ -138,8 +140,9 @@ class StateManager {
     try {
       const raw = fs.readFileSync(STATE_FILE, "utf8");
       this.state = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      this.state.paperTrading = CONFIG.PAPER_TRADING;
       logger.info(
-        { balance: this.state.currentBalance },
+        { balance: this.state.currentBalance, paper: this.state.paperTrading },
         "Loaded existing state"
       );
     } catch {

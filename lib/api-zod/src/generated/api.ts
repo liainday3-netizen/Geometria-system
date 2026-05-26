@@ -39,6 +39,7 @@ export const GetSystemStatusResponse = zod.object({
   paused: zod.boolean(),
   hardStopTriggered: zod.boolean(),
   exchanges: zod.array(zod.string()),
+  paperTrading: zod.boolean(),
 });
 
 /**
@@ -73,6 +74,7 @@ export const GetTradesResponse = zod.object({
       actualProfit: zod.number(),
       fees: zod.number(),
       netPnl: zod.number(),
+      paper: zod.boolean(),
     }),
   ),
   total: zod.number(),

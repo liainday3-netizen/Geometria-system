@@ -52,6 +52,7 @@ router.get("/system-status", (_req, res) => {
     exchanges: state.exchanges,
     dailyLossLimit: 3.0,
     hardStopBalance: 12.5,
+    paperTrading: state.paperTrading,
   });
 
   res.json(data);

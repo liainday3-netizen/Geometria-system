@@ -9,6 +9,7 @@ export const CONFIG = {
   SCAN_INTERVAL_SECONDS: parseInt(process.env["GEOMETRIA_SCAN_INTERVAL"] ?? "5"),
   PAIRS: ["BTC/USDT", "ETH/USDT", "SOL/USDT", "XRP/USDT"],
   DATA_DIR: process.env["GEOMETRIA_DATA_DIR"] ?? "/tmp/geometria",
+  PAPER_TRADING: process.env["GEOMETRIA_PAPER"] !== "false",
 } as const;
 
 export const EXCHANGE_CREDENTIALS: Record<

@@ -12,6 +12,7 @@ export interface Trade {
   actualProfit: number;
   fees: number;
   netPnl: number;
+  paper: boolean;
 }
 
 export interface SystemState {
@@ -30,6 +31,7 @@ export interface SystemState {
   dailyResetDate: string;
   exchanges: string[];
   hardStopTriggered: boolean;
+  paperTrading: boolean;
 }
 
 export interface ArbitrageOpportunity {
