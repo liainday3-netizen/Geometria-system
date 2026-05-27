@@ -3,61 +3,15 @@ import { CONFIG } from "./config";
 import { getExchanges } from "./exchanges";
 import type { ArbitrageOpportunity, ExchangePrices } from "./types";
 
-const BASE_PRICES: Record<string, number> = {
-  "BTC/USDT": 96800,
-  "ETH/USDT": 3520,
-  "SOL/USDT": 152,
-  "XRP/USDT": 0.512,
-};
-
-let _simulatedPrices: Record<string, number> = { ...BASE_PRICES };
-let _lastSimUpdate = 0;
-
-function updateSimulatedPrices(): void {
-  const now = Date.now();
-  if (now - _lastSimUpdate < 3000) return;
-  _lastSimUpdate = now;
-
-  for (const pair of CONFIG.PAIRS) {
-    const base = _simulatedPrices[pair] ?? BASE_PRICES[pair] ?? 1;
-    const drift = (Math.random() - 0.497) * 0.0008;
-    _simulatedPrices[pair] = parseFloat((base * (1 + drift)).toFixed(8));
-  }
-}
-
-function buildSimulatedExchangePrices(): ExchangePrices {
-  updateSimulatedPrices();
-  const exchangeNames = ["binance", "bybit", "kucoin", "okx"];
-  const prices: ExchangePrices = {};
-
-  for (const pair of CONFIG.PAIRS) {
-    prices[pair] = {};
-    const mid = _simulatedPrices[pair] ?? BASE_PRICES[pair] ?? 1;
-
-    for (const name of exchangeNames) {
-      const spreadOffset = (Math.random() - 0.5) * 0.012;
-      const price = mid * (1 + spreadOffset);
-      const halfSpread = price * 0.0002;
-      prices[pair]![name] = {
-        bid: parseFloat((price - halfSpread).toFixed(8)),
-        ask: parseFloat((price + halfSpread).toFixed(8)),
-      };
-    }
-  }
-
-  return prices;
-}
-
 export async function fetchPrices(): Promise<ExchangePrices> {
-  if (CONFIG.PAPER_TRADING) {
-    return buildSimulatedExchangePrices();
-  }
-
   const exchanges = getExchanges();
   const prices: ExchangePrices = {};
   const exchangeNames = Object.keys(exchanges);
 
-  if (exchangeNames.length === 0) return prices;
+  if (exchangeNames.length === 0) {
+    logger.warn("No exchanges available for price fetch");
+    return prices;
+  }
 
   for (const pair of CONFIG.PAIRS) {
     prices[pair] = {};
@@ -70,13 +24,29 @@ export async function fetchPrices(): Promise<ExchangePrices> {
           const ticker = await exchange.fetchTicker(pair);
           const bid = ticker.bid ?? ticker.last ?? 0;
           const ask = ticker.ask ?? ticker.last ?? 0;
+
           if (bid > 0 && ask > 0) {
             prices[pair]![name] = { bid, ask };
+          } else {
+            logger.warn({ exchange: name, pair }, "Ticker returned zero prices");
           }
         } catch (err) {
-          logger.warn({ exchange: name, pair, err }, "Failed to fetch ticker");
+          logger.warn({ exchange: name, pair, err }, "Failed to fetch ticker — skipping");
         }
       })
+    );
+  }
+
+  const exchangesWithData = new Set(
+    Object.values(prices).flatMap((p) => Object.keys(p ?? {}))
+  );
+
+  if (exchangesWithData.size === 0) {
+    logger.error("No price data received from any exchange — check network access");
+  } else {
+    logger.info(
+      { exchanges: [...exchangesWithData], pairs: CONFIG.PAIRS.length },
+      "Prices fetched"
     );
   }
 
@@ -108,9 +78,7 @@ export function scanOpportunities(prices: ExchangePrices): ArbitrageOpportunity[
         const spreadPct = ((sellPrice - buyPrice) / buyPrice) * 100;
         const netProfitPct = spreadPct - 0.2;
 
-        const threshold = CONFIG.PAPER_TRADING ? 0.05 : CONFIG.MIN_PROFIT_THRESHOLD_PCT;
-
-        if (netProfitPct > threshold) {
+        if (netProfitPct > CONFIG.MIN_PROFIT_THRESHOLD_PCT) {
           opportunities.push({
             pair,
             buyExchange: buyEx,
@@ -123,6 +91,38 @@ export function scanOpportunities(prices: ExchangePrices): ArbitrageOpportunity[
         }
       }
     }
+  }
+
+  if (opportunities.length > 0) {
+    logger.info(
+      { count: opportunities.length, best: opportunities[0]?.netProfitPct.toFixed(3) + "%" },
+      "Opportunities found"
+    );
+  } else {
+    let bestSpread = 0;
+    let bestDesc = "";
+    for (const pair of CONFIG.PAIRS) {
+      const pairPrices = prices[pair];
+      if (!pairPrices) continue;
+      const exNames = Object.keys(pairPrices);
+      for (const buyEx of exNames) {
+        for (const sellEx of exNames) {
+          if (buyEx === sellEx) continue;
+          const b = pairPrices[buyEx];
+          const s = pairPrices[sellEx];
+          if (!b || !s) continue;
+          const spreadPct = ((s.bid - b.ask) / b.ask) * 100;
+          if (spreadPct > bestSpread) {
+            bestSpread = spreadPct;
+            bestDesc = `${pair} ${buyEx}→${sellEx}`;
+          }
+        }
+      }
+    }
+    logger.info(
+      { bestGrossSpread: bestSpread.toFixed(4) + "%", netAfterFees: (bestSpread - 0.2).toFixed(4) + "%", route: bestDesc },
+      "No profitable opportunities — best spread this scan"
+    );
   }
 
   return opportunities.sort((a, b) => b.netProfitPct - a.netProfitPct);

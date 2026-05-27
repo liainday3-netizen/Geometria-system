@@ -5,7 +5,7 @@ export const CONFIG = {
   DAILY_LOSS_LIMIT: 3.00,
   MAX_CONSECUTIVE_LOSSES: 3,
   COOLDOWN_MINUTES: 60,
-  MIN_PROFIT_THRESHOLD_PCT: 0.3,
+  MIN_PROFIT_THRESHOLD_PCT: parseFloat(process.env["GEOMETRIA_MIN_PROFIT_PCT"] ?? (process.env["GEOMETRIA_PAPER"] !== "false" ? "0.05" : "0.3")),
   SCAN_INTERVAL_SECONDS: parseInt(process.env["GEOMETRIA_SCAN_INTERVAL"] ?? "5"),
   PAIRS: ["BTC/USDT", "ETH/USDT", "SOL/USDT", "XRP/USDT"],
   DATA_DIR: process.env["GEOMETRIA_DATA_DIR"] ?? "/tmp/geometria",
@@ -16,14 +16,6 @@ export const EXCHANGE_CREDENTIALS: Record<
   string,
   { apiKey?: string; secret?: string; password?: string }
 > = {
-  binance: {
-    apiKey: process.env["BINANCE_API_KEY"],
-    secret: process.env["BINANCE_SECRET"],
-  },
-  bybit: {
-    apiKey: process.env["BYBIT_API_KEY"],
-    secret: process.env["BYBIT_SECRET"],
-  },
   kucoin: {
     apiKey: process.env["KUCOIN_API_KEY"],
     secret: process.env["KUCOIN_SECRET"],
@@ -33,6 +25,14 @@ export const EXCHANGE_CREDENTIALS: Record<
     apiKey: process.env["OKX_API_KEY"],
     secret: process.env["OKX_SECRET"],
     password: process.env["OKX_PASSPHRASE"],
+  },
+  kraken: {
+    apiKey: process.env["KRAKEN_API_KEY"],
+    secret: process.env["KRAKEN_SECRET"],
+  },
+  gate: {
+    apiKey: process.env["GATE_API_KEY"],
+    secret: process.env["GATE_SECRET"],
   },
 };
 

@@ -6,58 +6,56 @@ export type ExchangeInstance = Exchange;
 
 let _exchanges: Record<string, ExchangeInstance> = {};
 
-const PAPER_EXCHANGES = ["binance", "bybit", "kucoin", "okx"];
+const PAPER_EXCHANGES = ["kucoin", "okx", "kraken", "gate"];
 
 export function initExchanges(): Record<string, ExchangeInstance> {
   _exchanges = {};
 
-  if (CONFIG.PAPER_TRADING) {
-    for (const name of PAPER_EXCHANGES) {
-      try {
-        const ExchangeClass = (ccxt as unknown as Record<string, new (config: object) => ExchangeInstance>)[name];
-        if (!ExchangeClass) continue;
-        _exchanges[name] = new ExchangeClass({ enableRateLimit: true, options: { defaultType: "spot" } });
-        logger.info({ exchange: name }, "Paper exchange initialized (public price feed)");
-      } catch (err) {
-        logger.warn({ exchange: name, err }, "Failed to init paper exchange");
-      }
-    }
-    logger.info({ count: Object.keys(_exchanges).length }, "Paper trading mode — all exchanges connected for price feeds");
-    return _exchanges;
-  }
+  const names = CONFIG.PAPER_TRADING ? PAPER_EXCHANGES : Object.keys(EXCHANGE_CREDENTIALS);
 
-  for (const [name, creds] of Object.entries(EXCHANGE_CREDENTIALS)) {
-    if (!creds.apiKey || !creds.secret) {
-      logger.info({ exchange: name }, "Skipping exchange — no API keys configured");
+  for (const name of names) {
+    const creds = EXCHANGE_CREDENTIALS[name];
+
+    if (!CONFIG.PAPER_TRADING && (!creds?.apiKey || !creds?.secret)) {
+      logger.info({ exchange: name }, "Skipping — no API keys configured");
       continue;
     }
 
     try {
       const ExchangeClass = (ccxt as unknown as Record<string, new (config: object) => ExchangeInstance>)[name];
       if (!ExchangeClass) {
-        logger.warn({ exchange: name }, "Exchange not found in ccxt");
+        logger.warn({ exchange: name }, "Exchange class not found in ccxt");
         continue;
       }
 
       const config: Record<string, unknown> = {
-        apiKey: creds.apiKey,
-        secret: creds.secret,
         enableRateLimit: true,
         options: { defaultType: "spot" },
       };
 
-      if (creds.password) config["password"] = creds.password;
+      if (!CONFIG.PAPER_TRADING && creds?.apiKey) {
+        config["apiKey"] = creds.apiKey;
+        config["secret"] = creds.secret;
+        if (creds.password) config["password"] = creds.password;
+      }
 
       _exchanges[name] = new ExchangeClass(config);
-      logger.info({ exchange: name }, "Live exchange initialized");
+
+      if (CONFIG.PAPER_TRADING) {
+        logger.info({ exchange: name }, "Paper exchange initialized (public price feed)");
+      } else {
+        logger.info({ exchange: name }, "Live exchange initialized");
+      }
     } catch (err) {
       logger.error({ exchange: name, err }, "Failed to initialize exchange");
     }
   }
 
   const count = Object.keys(_exchanges).length;
-  if (count === 0) {
-    logger.warn("No exchanges configured — set GEOMETRIA_PAPER=false and add API keys for live trading.");
+  if (CONFIG.PAPER_TRADING) {
+    logger.info({ count }, "Paper trading mode — exchanges connected for live price feeds");
+  } else if (count === 0) {
+    logger.warn("No live exchanges configured. Set API keys and GEOMETRIA_PAPER=false for live trading.");
   } else {
     logger.info({ count, exchanges: Object.keys(_exchanges) }, "Live exchanges ready");
   }
