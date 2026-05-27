@@ -118,6 +118,7 @@ export default function Dashboard() {
     exchanges, paperTrading,
     navPerShare, totalShares, aum,
     tokenName, tokenSymbol,
+    tradesByStrategy,
   } = status;
 
   const isProfit = pnl >= 0;
@@ -380,14 +381,20 @@ export default function Dashboard() {
               <Terminal className="w-3.5 h-3.5 text-primary" />
               EXECUTION LOG
             </div>
-            <div className="flex items-center gap-2.5">
-              <span className="text-[10px] text-muted-foreground tracking-widest">STRATEGY:</span>
-              <Badge variant="outline" className="rounded-none border-primary/50 text-primary text-[9px] px-2 py-0 tracking-widest">
-                CROSS-EXCHANGE ARB
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] text-muted-foreground tracking-widest">ENGINES:</span>
+              <Badge variant="outline" className="rounded-none border-cyan-400/60 text-cyan-400 text-[9px] px-2 py-0 tracking-widest">
+                CROSS ×{tradesByStrategy?.cross_exchange ?? 0}
               </Badge>
-              <div className="flex items-center gap-1.5 text-[10px] ml-2">
+              <Badge variant="outline" className="rounded-none border-violet-400/60 text-violet-400 text-[9px] px-2 py-0 tracking-widest">
+                TRI ×{tradesByStrategy?.triangular ?? 0}
+              </Badge>
+              <Badge variant="outline" className="rounded-none border-amber-400/60 text-amber-400 text-[9px] px-2 py-0 tracking-widest">
+                STAT ×{tradesByStrategy?.stat_arb ?? 0}
+              </Badge>
+              <div className="flex items-center gap-1.5 text-[10px] ml-1">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                <span className="text-primary/70 tracking-wider">LIVE</span>
+                <span className="text-primary/70 tracking-wider">HYBRID</span>
               </div>
             </div>
           </div>
@@ -416,6 +423,7 @@ export default function Dashboard() {
                     <th className="px-4 py-2.5 font-normal text-left">TIME</th>
                     <th className="px-4 py-2.5 font-normal text-left">PAIR</th>
                     <th className="px-4 py-2.5 font-normal text-left">ROUTE</th>
+                    <th className="px-4 py-2.5 font-normal text-left">ENGINE</th>
                     <th className="px-4 py-2.5 font-normal text-right">SIZE</th>
                     <th className="px-4 py-2.5 font-normal text-right">NET P&L</th>
                     <th className="px-4 py-2.5 font-normal text-right">NAV Δ</th>
@@ -443,6 +451,15 @@ export default function Dashboard() {
                             <ArrowRight className="w-3 h-3 text-primary/40" />
                             <span>{trade.sellExchange}</span>
                           </div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {trade.strategy === "triangular" ? (
+                            <span className="text-[9px] tracking-widest font-mono text-violet-400 border border-violet-400/40 px-1.5 py-0.5">TRI</span>
+                          ) : trade.strategy === "stat_arb" ? (
+                            <span className="text-[9px] tracking-widest font-mono text-amber-400 border border-amber-400/40 px-1.5 py-0.5">STAT</span>
+                          ) : (
+                            <span className="text-[9px] tracking-widest font-mono text-cyan-400 border border-cyan-400/40 px-1.5 py-0.5">CROSS</span>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap text-muted-foreground">
                           ${trade.size.toFixed(2)}

@@ -1,7 +1,7 @@
 import { logger } from "../lib/logger";
 import { CONFIG } from "./config";
 import { initExchanges, getExchanges } from "./exchanges";
-import { fetchPrices, scanOpportunities } from "./scanner";
+import { fetchPrices, scanAll } from "./scanner";
 import { executeArbitrage } from "./executor";
 import { stateManager } from "./state-manager";
 
@@ -14,17 +14,8 @@ async function tradingLoop(): Promise<void> {
   try {
     const state = stateManager.getState();
 
-    if (state.paused) {
-      logger.debug("System paused — skipping scan");
-      scheduleNext();
-      return;
-    }
-
-    if (!state.active) {
-      logger.warn("System halted (hard stop triggered)");
-      _running = false;
-      return;
-    }
+    if (state.paused) { scheduleNext(); return; }
+    if (!state.active) { logger.warn("System halted"); _running = false; return; }
 
     stateManager.checkDailyReset();
 
@@ -34,43 +25,29 @@ async function tradingLoop(): Promise<void> {
       return;
     }
 
-    if (stateManager.checkCooldown()) {
-      logger.debug({ cooldownUntil: state.cooldownUntil }, "In cooldown");
-      scheduleNext();
-      return;
-    }
+    if (stateManager.checkCooldown()) { scheduleNext(); return; }
 
     if (state.dailyLoss >= CONFIG.DAILY_LOSS_LIMIT) {
-      logger.warn(
-        { dailyLoss: state.dailyLoss, limit: CONFIG.DAILY_LOSS_LIMIT },
-        "Daily loss limit reached — no trades today"
-      );
+      logger.warn({ dailyLoss: state.dailyLoss }, "Daily loss limit — no trades today");
       scheduleNext();
       return;
     }
 
     const exchanges = getExchanges();
-    if (Object.keys(exchanges).length < 2) {
-      logger.debug("Need at least 2 configured exchanges for arbitrage");
-      scheduleNext();
-      return;
-    }
+    if (Object.keys(exchanges).length < 2) { scheduleNext(); return; }
 
     const prices = await fetchPrices();
-    const { opportunities } = scanOpportunities(prices);
+    const { opportunities, engineResults } = scanAll(prices);
 
     if (opportunities.length > 0) {
       const best = opportunities[0]!;
-      logger.info(
-        {
-          pair: best.pair,
-          buy: best.buyExchange,
-          sell: best.sellExchange,
-          netProfitPct: best.netProfitPct.toFixed(3),
-          strategy: best.strategy,
-        },
-        "Arbitrage opportunity found"
-      );
+      logger.info({
+        pair: best.pair,
+        strategy: best.strategy,
+        label: best.label,
+        netProfitPct: best.netProfitPct.toFixed(3),
+        engines: engineResults,
+      }, "Best opportunity selected");
       await executeArbitrage(best);
     }
   } catch (err) {
@@ -82,37 +59,28 @@ async function tradingLoop(): Promise<void> {
 
 function scheduleNext(): void {
   if (!_running) return;
-  _loopTimer = setTimeout(() => {
-    void tradingLoop();
-  }, CONFIG.SCAN_INTERVAL_SECONDS * 1000);
+  _loopTimer = setTimeout(() => { void tradingLoop(); }, CONFIG.SCAN_INTERVAL_SECONDS * 1000);
 }
 
 export function startBot(): void {
-  if (_running) {
-    logger.warn("Bot already running");
-    return;
-  }
+  if (_running) { logger.warn("Bot already running"); return; }
 
-  logger.info("Starting GEOMETRIA trading bot");
-
+  logger.info("Starting GEOMETRIA hybrid trading bot");
   const exchanges = initExchanges();
   const exchangeNames = Object.keys(exchanges);
   stateManager.setState({ exchanges: exchangeNames });
-
   _running = true;
   void tradingLoop();
 
-  logger.info(
-    { exchanges: exchangeNames, scanInterval: CONFIG.SCAN_INTERVAL_SECONDS },
-    "GEOMETRIA bot started"
-  );
+  logger.info({
+    exchanges: exchangeNames,
+    scanInterval: CONFIG.SCAN_INTERVAL_SECONDS,
+    engines: ["cross_exchange", "triangular", "stat_arb"],
+  }, "GEOMETRIA hybrid bot started");
 }
 
 export function stopBot(): void {
   _running = false;
-  if (_loopTimer) {
-    clearTimeout(_loopTimer);
-    _loopTimer = null;
-  }
+  if (_loopTimer) { clearTimeout(_loopTimer); _loopTimer = null; }
   logger.info("GEOMETRIA bot stopped");
 }

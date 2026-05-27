@@ -59,6 +59,11 @@ router.get("/system-status", (_req, res) => {
     aum: state.aum,
     tokenName: CONFIG.FUND.TOKEN_NAME,
     tokenSymbol: CONFIG.FUND.TOKEN_SYMBOL,
+    tradesByStrategy: {
+      cross_exchange: state.tradesByStrategy?.cross_exchange ?? 0,
+      triangular: state.tradesByStrategy?.triangular ?? 0,
+      stat_arb: state.tradesByStrategy?.stat_arb ?? 0,
+    },
   });
 
   res.json(data);

@@ -1,3 +1,5 @@
+export type TradeStrategy = "cross_exchange" | "triangular" | "stat_arb";
+
 export interface Trade {
   id: string;
   timestamp: string;
@@ -13,7 +15,7 @@ export interface Trade {
   fees: number;
   netPnl: number;
   paper: boolean;
-  strategy: "cross_exchange" | "stat_arb";
+  strategy: TradeStrategy;
 }
 
 export interface SystemState {
@@ -36,6 +38,7 @@ export interface SystemState {
   navPerShare: number;
   totalShares: number;
   aum: number;
+  tradesByStrategy: Record<TradeStrategy, number>;
 }
 
 export interface ArbitrageOpportunity {
@@ -46,7 +49,8 @@ export interface ArbitrageOpportunity {
   sellPrice: number;
   spreadPct: number;
   netProfitPct: number;
-  strategy: "cross_exchange" | "stat_arb";
+  strategy: TradeStrategy;
+  label?: string;
 }
 
 export interface ExchangePrices {
@@ -59,4 +63,9 @@ export interface ScanResult {
   bestGrossSpread: number;
   bestRoute: string;
   opportunities: ArbitrageOpportunity[];
+  engineResults: {
+    cross_exchange: number;
+    triangular: number;
+    stat_arb: number;
+  };
 }

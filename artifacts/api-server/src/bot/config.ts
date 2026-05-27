@@ -10,20 +10,37 @@ export const CONFIG = {
     (process.env["GEOMETRIA_PAPER"] !== "false" ? "-0.05" : "0.25")
   ),
   SCAN_INTERVAL_SECONDS: parseInt(process.env["GEOMETRIA_SCAN_INTERVAL"] ?? "5"),
+
+  // Primary USDT pairs — scanned by all three engines
   PAIRS: [
-    "DOGE/USDT",
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT",
+    "XRP/USDT",
+    "ATOM/USDT",
     "LINK/USDT",
-    "AVAX/USDT",
+    "LTC/USDT",
+    "DOGE/USDT",
     "ADA/USDT",
     "DOT/USDT",
+    "AVAX/USDT",
     "MATIC/USDT",
-    "LTC/USDT",
-    "ATOM/USDT",
-    "XRP/USDT",
-    "SOL/USDT",
-    "ETH/USDT",
-    "BTC/USDT",
   ],
+
+  // Cross pairs required for triangular arb (A/B where neither is USDT)
+  CROSS_PAIRS: [
+    "ETH/BTC",
+    "XRP/BTC",
+    "LTC/BTC",
+    "ATOM/BTC",
+    "LINK/ETH",
+  ],
+
+  STAT_ARB: {
+    WINDOW: 20,          // scans of price history to keep
+    Z_THRESHOLD: 1.8,    // z-score at which we act
+  },
+
   DATA_DIR: process.env["GEOMETRIA_DATA_DIR"] ?? "/tmp/geometria",
   PAPER_TRADING: process.env["GEOMETRIA_PAPER"] !== "false",
 

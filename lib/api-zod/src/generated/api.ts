@@ -3,22 +3,14 @@
  * Do not edit manually.
  * Api
  * GEOMETRIA Trading System API
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import * as zod from "zod";
 
-/**
- * Returns server health status
- * @summary Health check
- */
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
 
-/**
- * Returns the current state of the GEOMETRIA trading bot
- * @summary Get system status
- */
 export const GetSystemStatusResponse = zod.object({
   currentBalance: zod.number(),
   startingCapital: zod.number(),
@@ -45,12 +37,13 @@ export const GetSystemStatusResponse = zod.object({
   aum: zod.number(),
   tokenName: zod.string(),
   tokenSymbol: zod.string(),
+  tradesByStrategy: zod.object({
+    cross_exchange: zod.number(),
+    triangular: zod.number(),
+    stat_arb: zod.number(),
+  }),
 });
 
-/**
- * Returns recent trade history
- * @summary Get trade history
- */
 export const getTradesQueryLimitDefault = 50;
 export const getTradesQueryLimitMax = 200;
 
@@ -80,25 +73,17 @@ export const GetTradesResponse = zod.object({
       fees: zod.number(),
       netPnl: zod.number(),
       paper: zod.boolean(),
-      strategy: zod.enum(["cross_exchange", "stat_arb"]).optional(),
+      strategy: zod.enum(["cross_exchange", "triangular", "stat_arb"]).optional(),
     }),
   ),
   total: zod.number(),
 });
 
-/**
- * Pauses the trading bot (no new trades will be executed)
- * @summary Pause trading
- */
 export const PauseSystemResponse = zod.object({
   success: zod.boolean(),
   message: zod.string(),
 });
 
-/**
- * Resumes the trading bot
- * @summary Resume trading
- */
 export const ResumeSystemResponse = zod.object({
   success: zod.boolean(),
   message: zod.string(),

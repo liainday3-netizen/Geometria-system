@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { logger } from "../lib/logger";
 import { CONFIG } from "./config";
-import type { SystemState, Trade } from "./types";
+import type { SystemState, Trade, TradeStrategy } from "./types";
 
 const STATE_FILE = path.join(CONFIG.DATA_DIR, "system_state.json");
 const TRADES_FILE = path.join(CONFIG.DATA_DIR, "trade_history.jsonl");
@@ -31,6 +31,7 @@ const DEFAULT_STATE: SystemState = {
   navPerShare: CONFIG.FUND.INITIAL_NAV_PER_SHARE,
   totalShares: CONFIG.FUND.TOTAL_SHARES,
   aum: CONFIG.STARTING_CAPITAL,
+  tradesByStrategy: { cross_exchange: 0, triangular: 0, stat_arb: 0 },
 };
 
 class StateManager {
@@ -65,16 +66,20 @@ class StateManager {
     this.state.totalTrades += 1;
     this.state.lastTradeTime = new Date().toISOString();
 
+    // Track per-strategy counts
+    const strat = trade.strategy as TradeStrategy;
+    this.state.tradesByStrategy = {
+      ...this.state.tradesByStrategy,
+      [strat]: (this.state.tradesByStrategy[strat] ?? 0) + 1,
+    };
+
     if (trade.netPnl > 0) {
       this.state.winningTrades += 1;
       this.state.consecutiveLosses = 0;
       this.state.currentBalance = parseFloat(
         (this.state.currentBalance + trade.netPnl).toFixed(8)
       );
-      logger.info(
-        { netPnl: trade.netPnl, balance: this.state.currentBalance },
-        "Trade WIN"
-      );
+      logger.info({ netPnl: trade.netPnl, balance: this.state.currentBalance, strategy: strat }, "Trade WIN");
     } else {
       this.state.losingTrades += 1;
       this.state.consecutiveLosses += 1;
@@ -83,10 +88,7 @@ class StateManager {
       this.state.currentBalance = parseFloat(
         (this.state.currentBalance - loss).toFixed(8)
       );
-      logger.info(
-        { netPnl: trade.netPnl, balance: this.state.currentBalance },
-        "Trade LOSS"
-      );
+      logger.info({ netPnl: trade.netPnl, balance: this.state.currentBalance, strategy: strat }, "Trade LOSS");
 
       if (this.state.consecutiveLosses >= CONFIG.MAX_CONSECUTIVE_LOSSES) {
         const cooldownUntil = new Date(
@@ -99,7 +101,6 @@ class StateManager {
     }
 
     this.updateNav();
-
     this.trades.push(trade);
     this.persistTrade(trade);
     this.persist();
@@ -140,10 +141,7 @@ class StateManager {
   triggerHardStop(): void {
     this.state.active = false;
     this.state.hardStopTriggered = true;
-    logger.error(
-      { balance: this.state.currentBalance },
-      "HARD STOP TRIGGERED"
-    );
+    logger.error({ balance: this.state.currentBalance }, "HARD STOP TRIGGERED");
     this.persist();
   }
 
@@ -156,17 +154,19 @@ class StateManager {
         ...saved,
         paperTrading: CONFIG.PAPER_TRADING,
         totalShares: saved.totalShares ?? CONFIG.FUND.TOTAL_SHARES,
+        tradesByStrategy: {
+          cross_exchange: 0,
+          triangular: 0,
+          stat_arb: 0,
+          ...saved.tradesByStrategy,
+        },
       };
       this.updateNav();
-      logger.info(
-        {
-          balance: this.state.currentBalance,
-          nav: this.state.navPerShare,
-          aum: this.state.aum,
-          paper: this.state.paperTrading,
-        },
-        "Loaded existing state"
-      );
+      logger.info({
+        balance: this.state.currentBalance,
+        nav: this.state.navPerShare,
+        paper: this.state.paperTrading,
+      }, "Loaded existing state");
     } catch {
       logger.info("Starting fresh — no saved state found");
       this.updateNav();
@@ -174,10 +174,7 @@ class StateManager {
 
     try {
       const raw = fs.readFileSync(TRADES_FILE, "utf8");
-      this.trades = raw
-        .trim()
-        .split("\n")
-        .filter(Boolean)
+      this.trades = raw.trim().split("\n").filter(Boolean)
         .map((line) => JSON.parse(line) as Trade);
     } catch {
       this.trades = [];
