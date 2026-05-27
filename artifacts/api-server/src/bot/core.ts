@@ -57,7 +57,7 @@ async function tradingLoop(): Promise<void> {
     }
 
     const prices = await fetchPrices();
-    const opportunities = scanOpportunities(prices);
+    const { opportunities } = scanOpportunities(prices);
 
     if (opportunities.length > 0) {
       const best = opportunities[0]!;
@@ -67,12 +67,11 @@ async function tradingLoop(): Promise<void> {
           buy: best.buyExchange,
           sell: best.sellExchange,
           netProfitPct: best.netProfitPct.toFixed(3),
+          strategy: best.strategy,
         },
         "Arbitrage opportunity found"
       );
       await executeArbitrage(best);
-    } else {
-      logger.debug("No profitable opportunities found");
     }
   } catch (err) {
     logger.error({ err }, "Error in trading loop");

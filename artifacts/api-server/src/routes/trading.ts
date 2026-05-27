@@ -1,5 +1,6 @@
 import { type Request, type Response, Router, type IRouter } from "express";
 import { stateManager } from "../bot/state-manager";
+import { CONFIG } from "../bot/config";
 import {
   GetSystemStatusResponse,
   GetTradesResponse,
@@ -50,9 +51,14 @@ router.get("/system-status", (_req, res) => {
     paused: state.paused,
     hardStopTriggered: state.hardStopTriggered,
     exchanges: state.exchanges,
-    dailyLossLimit: 3.0,
-    hardStopBalance: 12.5,
+    dailyLossLimit: CONFIG.DAILY_LOSS_LIMIT,
+    hardStopBalance: CONFIG.HARD_STOP_BALANCE,
     paperTrading: state.paperTrading,
+    navPerShare: state.navPerShare,
+    totalShares: state.totalShares,
+    aum: state.aum,
+    tokenName: CONFIG.FUND.TOKEN_NAME,
+    tokenSymbol: CONFIG.FUND.TOKEN_SYMBOL,
   });
 
   res.json(data);

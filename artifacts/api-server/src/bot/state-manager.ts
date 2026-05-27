@@ -4,7 +4,6 @@ import { logger } from "../lib/logger";
 import { CONFIG } from "./config";
 import type { SystemState, Trade } from "./types";
 
-
 const STATE_FILE = path.join(CONFIG.DATA_DIR, "system_state.json");
 const TRADES_FILE = path.join(CONFIG.DATA_DIR, "trade_history.jsonl");
 
@@ -29,6 +28,9 @@ const DEFAULT_STATE: SystemState = {
   exchanges: [],
   hardStopTriggered: false,
   paperTrading: CONFIG.PAPER_TRADING,
+  navPerShare: CONFIG.FUND.INITIAL_NAV_PER_SHARE,
+  totalShares: CONFIG.FUND.TOTAL_SHARES,
+  aum: CONFIG.STARTING_CAPITAL,
 };
 
 class StateManager {
@@ -96,9 +98,18 @@ class StateManager {
       }
     }
 
+    this.updateNav();
+
     this.trades.push(trade);
     this.persistTrade(trade);
     this.persist();
+  }
+
+  private updateNav(): void {
+    this.state.aum = this.state.currentBalance;
+    this.state.navPerShare = parseFloat(
+      (this.state.aum / this.state.totalShares).toFixed(6)
+    );
   }
 
   checkDailyReset(): void {
@@ -139,14 +150,26 @@ class StateManager {
   private load(): void {
     try {
       const raw = fs.readFileSync(STATE_FILE, "utf8");
-      this.state = { ...DEFAULT_STATE, ...JSON.parse(raw) };
-      this.state.paperTrading = CONFIG.PAPER_TRADING;
+      const saved = JSON.parse(raw) as Partial<SystemState>;
+      this.state = {
+        ...DEFAULT_STATE,
+        ...saved,
+        paperTrading: CONFIG.PAPER_TRADING,
+        totalShares: saved.totalShares ?? CONFIG.FUND.TOTAL_SHARES,
+      };
+      this.updateNav();
       logger.info(
-        { balance: this.state.currentBalance, paper: this.state.paperTrading },
+        {
+          balance: this.state.currentBalance,
+          nav: this.state.navPerShare,
+          aum: this.state.aum,
+          paper: this.state.paperTrading,
+        },
         "Loaded existing state"
       );
     } catch {
       logger.info("Starting fresh — no saved state found");
+      this.updateNav();
     }
 
     try {

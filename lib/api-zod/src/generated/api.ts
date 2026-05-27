@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * GEOMETRIA Trading System API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -40,6 +40,11 @@ export const GetSystemStatusResponse = zod.object({
   hardStopTriggered: zod.boolean(),
   exchanges: zod.array(zod.string()),
   paperTrading: zod.boolean(),
+  navPerShare: zod.number(),
+  totalShares: zod.number(),
+  aum: zod.number(),
+  tokenName: zod.string(),
+  tokenSymbol: zod.string(),
 });
 
 /**
@@ -75,6 +80,7 @@ export const GetTradesResponse = zod.object({
       fees: zod.number(),
       netPnl: zod.number(),
       paper: zod.boolean(),
+      strategy: zod.enum(["cross_exchange", "stat_arb"]).optional(),
     }),
   ),
   total: zod.number(),

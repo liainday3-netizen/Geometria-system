@@ -6,7 +6,8 @@ export type ExchangeInstance = Exchange;
 
 let _exchanges: Record<string, ExchangeInstance> = {};
 
-const PAPER_EXCHANGES = ["kucoin", "okx", "kraken", "gate"];
+// These exchanges are confirmed reachable from Replit and have price divergence
+const PAPER_EXCHANGES = ["mexc", "bitget", "htx", "kucoin", "okx", "gate"];
 
 export function initExchanges(): Record<string, ExchangeInstance> {
   _exchanges = {};
@@ -41,11 +42,10 @@ export function initExchanges(): Record<string, ExchangeInstance> {
 
       _exchanges[name] = new ExchangeClass(config);
 
-      if (CONFIG.PAPER_TRADING) {
-        logger.info({ exchange: name }, "Paper exchange initialized (public price feed)");
-      } else {
-        logger.info({ exchange: name }, "Live exchange initialized");
-      }
+      logger.info(
+        { exchange: name },
+        CONFIG.PAPER_TRADING ? "Paper exchange initialized (public price feed)" : "Live exchange initialized"
+      );
     } catch (err) {
       logger.error({ exchange: name, err }, "Failed to initialize exchange");
     }

@@ -13,6 +13,7 @@ export interface Trade {
   fees: number;
   netPnl: number;
   paper: boolean;
+  strategy: "cross_exchange" | "stat_arb";
 }
 
 export interface SystemState {
@@ -32,6 +33,9 @@ export interface SystemState {
   exchanges: string[];
   hardStopTriggered: boolean;
   paperTrading: boolean;
+  navPerShare: number;
+  totalShares: number;
+  aum: number;
 }
 
 export interface ArbitrageOpportunity {
@@ -42,10 +46,17 @@ export interface ArbitrageOpportunity {
   sellPrice: number;
   spreadPct: number;
   netProfitPct: number;
+  strategy: "cross_exchange" | "stat_arb";
 }
 
 export interface ExchangePrices {
   [pair: string]: {
     [exchange: string]: { bid: number; ask: number };
   };
+}
+
+export interface ScanResult {
+  bestGrossSpread: number;
+  bestRoute: string;
+  opportunities: ArbitrageOpportunity[];
 }

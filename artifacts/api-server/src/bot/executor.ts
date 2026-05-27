@@ -9,7 +9,7 @@ function generateTradeId(): string {
 }
 
 function simulateSlippage(price: number, isBuy: boolean): number {
-  const slippagePct = 0.0005 + Math.random() * 0.0010;
+  const slippagePct = 0.0003 + Math.random() * 0.0007;
   return isBuy ? price * (1 + slippagePct) : price * (1 - slippagePct);
 }
 
@@ -45,10 +45,20 @@ async function executePaper(opportunity: ArbitrageOpportunity): Promise<Trade | 
     fees: parseFloat(fees.toFixed(8)),
     netPnl,
     paper: true,
+    strategy: opportunity.strategy,
   };
 
   logger.info(
-    { tradeId, pair: opportunity.pair, netPnl, mode: "PAPER" },
+    {
+      tradeId,
+      pair: opportunity.pair,
+      netPnl,
+      strategy: opportunity.strategy,
+      nav: parseFloat(
+        ((stateManager.getState().currentBalance + netPnl) / stateManager.getState().totalShares).toFixed(6)
+      ),
+      mode: "PAPER",
+    },
     "Paper trade simulated"
   );
 
@@ -118,6 +128,7 @@ export async function executeArbitrage(
     fees: 0,
     netPnl: 0,
     paper: false,
+    strategy: opportunity.strategy,
   };
 
   logger.info({ tradeId, pair: opportunity.pair, size: positionSize }, "Executing live arbitrage trade");
