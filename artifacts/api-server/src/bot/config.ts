@@ -1,10 +1,10 @@
 export const CONFIG = {
   STARTING_CAPITAL: parseFloat(process.env["GEOMETRIA_STARTING_CAPITAL"] ?? "20.00"),
   HARD_STOP_BALANCE: parseFloat(process.env["GEOMETRIA_HARD_STOP"] ?? "12.50"),
-  MAX_RISK_PER_TRADE_PCT: 8.0,
+  MAX_RISK_PER_TRADE_PCT: 5.0,
   DAILY_LOSS_LIMIT: 3.00,
   MAX_CONSECUTIVE_LOSSES: 3,
-  COOLDOWN_MINUTES: 30,
+  COOLDOWN_MINUTES: 60,
   MIN_PROFIT_THRESHOLD_PCT: parseFloat(
     process.env["GEOMETRIA_MIN_PROFIT_PCT"] ??
     (process.env["GEOMETRIA_PAPER"] !== "false" ? "-0.05" : "0.25")
