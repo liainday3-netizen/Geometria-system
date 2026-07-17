@@ -3,12 +3,14 @@ export const CONFIG = {
   HARD_STOP_BALANCE: parseFloat(process.env["GEOMETRIA_HARD_STOP"] ?? "12.50"),
   MAX_RISK_PER_TRADE_PCT: 5.0,
   DAILY_LOSS_LIMIT: 3.00,
-  MAX_CONSECUTIVE_LOSSES: 3,
-  COOLDOWN_MINUTES: 60,
-  MIN_PROFIT_THRESHOLD_PCT: parseFloat(
-    process.env["GEOMETRIA_MIN_PROFIT_PCT"] ??
-    (process.env["GEOMETRIA_PAPER"] !== "false" ? "-0.05" : "0.25")
-  ),
+  MAX_CONSECUTIVE_LOSSES: 5,
+  // Paper mode: short cooldown so we keep accumulating data; live mode: 60 min
+  COOLDOWN_MINUTES: process.env["GEOMETRIA_PAPER"] !== "false" ? 2 : 60,
+  // Paper mode uses -0.15% to allow near-miss trades; live mode requires +0.25%
+  // GEOMETRIA_LIVE_MIN_PROFIT_PCT overrides live threshold only
+  MIN_PROFIT_THRESHOLD_PCT: process.env["GEOMETRIA_PAPER"] !== "false"
+    ? -0.15
+    : parseFloat(process.env["GEOMETRIA_LIVE_MIN_PROFIT_PCT"] ?? "0.25"),
   SCAN_INTERVAL_SECONDS: parseInt(process.env["GEOMETRIA_SCAN_INTERVAL"] ?? "5"),
 
   // Primary USDT pairs — scanned by all three engines

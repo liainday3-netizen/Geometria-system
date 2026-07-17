@@ -113,6 +113,8 @@ export async function fetchPrices(): Promise<ExchangePrices> {
 // ─── Engine 1: Cross-exchange arb ────────────────────────────────────────────
 function scanCrossExchange(prices: ExchangePrices): ArbitrageOpportunity[] {
   const opps: ArbitrageOpportunity[] = [];
+  let bestNet = -Infinity;
+  let bestDetail = "";
 
   for (const pair of CONFIG.PAIRS) {
     const pairPrices = prices[pair];
@@ -128,9 +130,15 @@ function scanCrossExchange(prices: ExchangePrices): ArbitrageOpportunity[] {
         if (!b || !s) continue;
 
         const spreadPct = ((s.bid - b.ask) / b.ask) * 100;
-        if (spreadPct <= 0) continue;
+        const fee = roundTripFee(buyEx, sellEx);
+        const netProfitPct = spreadPct - fee;
 
-        const netProfitPct = spreadPct - roundTripFee(buyEx, sellEx);
+        if (netProfitPct > bestNet) {
+          bestNet = netProfitPct;
+          bestDetail = `${pair} ${buyEx}→${sellEx} spread=${spreadPct.toFixed(4)}% fee=${fee.toFixed(4)}% net=${netProfitPct.toFixed(4)}%`;
+        }
+
+        if (spreadPct <= 0) continue;
         if (netProfitPct >= CONFIG.MIN_PROFIT_THRESHOLD_PCT) {
           opps.push({
             pair,
@@ -147,6 +155,7 @@ function scanCrossExchange(prices: ExchangePrices): ArbitrageOpportunity[] {
     }
   }
 
+  logger.info({ bestNet: bestNet.toFixed(4) + "%", threshold: CONFIG.MIN_PROFIT_THRESHOLD_PCT + "%", best: bestDetail, found: opps.length }, "Cross-exchange scan");
   return opps;
 }
 
