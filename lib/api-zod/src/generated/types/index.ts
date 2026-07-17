@@ -7,6 +7,7 @@
  */
 
 export * from "./getSystemStatusResponse";
+export * from "./getSystemStatusResponseTradesByStrategy";
 export * from "./getTradesParams";
 export * from "./getTradesResponse";
 export * from "./healthStatus";
@@ -14,3 +15,4 @@ export * from "./pauseSystemResponse";
 export * from "./resumeSystemResponse";
 export * from "./tradeRecord";
 export * from "./tradeRecordStatus";
+export * from "./tradeRecordStrategy";

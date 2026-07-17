@@ -138,6 +138,11 @@ components:
           type: number
         netPnl:
           type: number
+        paper:
+          type: boolean
+        strategy:
+          type: string
+          enum: [cross_exchange, triangular, stat_arb]
       required:
         - id
         - timestamp
@@ -152,6 +157,7 @@ components:
         - actualProfit
         - fees
         - netPnl
+        - paper
 
     GetSystemStatusResponse:
       type: object
@@ -198,6 +204,31 @@ components:
           type: array
           items:
             type: string
+        paperTrading:
+          type: boolean
+        navPerShare:
+          type: number
+        totalShares:
+          type: number
+        aum:
+          type: number
+        tokenName:
+          type: string
+        tokenSymbol:
+          type: string
+        tradesByStrategy:
+          type: object
+          properties:
+            cross_exchange:
+              type: integer
+            triangular:
+              type: integer
+            stat_arb:
+              type: integer
+          required:
+            - cross_exchange
+            - triangular
+            - stat_arb
       required:
         - currentBalance
         - startingCapital
@@ -218,6 +249,13 @@ components:
         - paused
         - hardStopTriggered
         - exchanges
+        - paperTrading
+        - navPerShare
+        - totalShares
+        - aum
+        - tokenName
+        - tokenSymbol
+        - tradesByStrategy
 
     GetTradesResponse:
       type: object

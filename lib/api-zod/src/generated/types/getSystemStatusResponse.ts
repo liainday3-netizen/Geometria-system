@@ -5,6 +5,7 @@
  * GEOMETRIA Trading System API
  * OpenAPI spec version: 0.1.0
  */
+import type { GetSystemStatusResponseTradesByStrategy } from "./getSystemStatusResponseTradesByStrategy";
 
 export interface GetSystemStatusResponse {
   currentBalance: number;
@@ -26,4 +27,11 @@ export interface GetSystemStatusResponse {
   paused: boolean;
   hardStopTriggered: boolean;
   exchanges: string[];
+  paperTrading: boolean;
+  navPerShare: number;
+  totalShares: number;
+  aum: number;
+  tokenName: string;
+  tokenSymbol: string;
+  tradesByStrategy: GetSystemStatusResponseTradesByStrategy;
 }

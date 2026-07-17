@@ -18,6 +18,15 @@ export const TradeRecordStatus = {
   failed: "failed",
 } as const;
 
+export type TradeRecordStrategy =
+  (typeof TradeRecordStrategy)[keyof typeof TradeRecordStrategy];
+
+export const TradeRecordStrategy = {
+  cross_exchange: "cross_exchange",
+  triangular: "triangular",
+  stat_arb: "stat_arb",
+} as const;
+
 export interface TradeRecord {
   id: string;
   timestamp: string;
@@ -33,7 +42,14 @@ export interface TradeRecord {
   fees: number;
   netPnl: number;
   paper: boolean;
+  strategy?: TradeRecordStrategy;
 }
+
+export type GetSystemStatusResponseTradesByStrategy = {
+  cross_exchange: number;
+  triangular: number;
+  stat_arb: number;
+};
 
 export interface GetSystemStatusResponse {
   currentBalance: number;
@@ -56,6 +72,12 @@ export interface GetSystemStatusResponse {
   hardStopTriggered: boolean;
   exchanges: string[];
   paperTrading: boolean;
+  navPerShare: number;
+  totalShares: number;
+  aum: number;
+  tokenName: string;
+  tokenSymbol: string;
+  tradesByStrategy: GetSystemStatusResponseTradesByStrategy;
 }
 
 export interface GetTradesResponse {

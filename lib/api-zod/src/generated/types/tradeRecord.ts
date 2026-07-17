@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { TradeRecordStatus } from "./tradeRecordStatus";
+import type { TradeRecordStrategy } from "./tradeRecordStrategy";
 
 export interface TradeRecord {
   id: string;
@@ -21,4 +22,6 @@ export interface TradeRecord {
   actualProfit: number;
   fees: number;
   netPnl: number;
+  paper: boolean;
+  strategy?: TradeRecordStrategy;
 }

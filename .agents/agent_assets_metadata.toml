@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "830fykMVebtbe-cTHy0sm"
+uri = "file://artifacts/geo-mobile/assets/images/icon.png"
+type = "image"
+title = "generated_image"
