@@ -58,6 +58,10 @@ export const EXCHANGE_CREDENTIALS: Record<
   string,
   { apiKey?: string; secret?: string; password?: string }
 > = {
+  binance: {
+    apiKey: process.env["BINANCE_API_KEY"],
+    secret: process.env["BINANCE_SECRET"],
+  },
   mexc: {
     apiKey: process.env["MEXC_API_KEY"],
     secret: process.env["MEXC_SECRET"],
