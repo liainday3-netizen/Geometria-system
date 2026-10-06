@@ -1,8 +1,11 @@
 import ccxt, { type Exchange } from "ccxt";
-import { logger } from "../lib/logger";
-import { CONFIG, EXCHANGE_CREDENTIALS } from "./config";
+import { logger } from "../lib/logger.js";
+import { CONFIG, EXCHANGE_CREDENTIALS, ALPACA_CONFIG, isAlpacaConfigured } from "./config.js";
+import { AlpacaAdapter } from "./alpaca-adapter.js";
 
-export type ExchangeInstance = Exchange;
+// Alpaca implements the same minimal interface as ccxt exchanges
+// (fetchBalance, createMarketBuyOrder, createMarketSellOrder)
+export type ExchangeInstance = Exchange | AlpacaAdapter;
 
 let _exchanges: Record<string, ExchangeInstance> = {};
 
@@ -23,7 +26,7 @@ export function initExchanges(): Record<string, ExchangeInstance> {
     }
 
     try {
-      const ExchangeClass = (ccxt as unknown as Record<string, new (config: object) => ExchangeInstance>)[name];
+      const ExchangeClass = (ccxt as unknown as Record<string, new (config: object) => Exchange>)[name];
       if (!ExchangeClass) {
         logger.warn({ exchange: name }, "Exchange class not found in ccxt");
         continue;
@@ -48,6 +51,21 @@ export function initExchanges(): Record<string, ExchangeInstance> {
       );
     } catch (err) {
       logger.error({ exchange: name, err }, "Failed to initialize exchange");
+    }
+  }
+
+  // ── Alpaca Markets ──────────────────────────────────────────────────────────
+  if (isAlpacaConfigured()) {
+    try {
+      const alpaca = new AlpacaAdapter(
+        ALPACA_CONFIG.apiKey!,
+        ALPACA_CONFIG.secret!,
+        ALPACA_CONFIG.baseUrl
+      );
+      _exchanges["alpaca"] = alpaca;
+      logger.info({ baseUrl: ALPACA_CONFIG.baseUrl }, "Alpaca Markets exchange initialized");
+    } catch (err) {
+      logger.error({ err }, "Failed to initialize Alpaca adapter");
     }
   }
 

@@ -11,6 +11,7 @@ const FEES_BY_EXCHANGE: Record<string, number> = {
   kucoin: 0.0010,
   okx: 0.0008,
   gate: 0.0010,
+  alpaca: 0.0015, // Alpaca crypto fee: 0.15% per side
 };
 const DEFAULT_FEE = 0.0010;
 

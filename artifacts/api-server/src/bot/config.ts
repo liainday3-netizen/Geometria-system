@@ -91,8 +91,19 @@ export const EXCHANGE_CREDENTIALS: Record<
   },
 };
 
+/** Alpaca Markets credentials + endpoint (separate from ccxt exchanges) */
+export const ALPACA_CONFIG = {
+  apiKey: process.env["ALPACA_API_KEY"],
+  secret: process.env["ALPACA_SECRET"],
+  /** Override with https://paper-api.alpaca.markets for paper trading on Alpaca */
+  baseUrl: process.env["ALPACA_BASE_URL"] ?? "https://api.alpaca.markets",
+};
 export function getConfiguredExchanges(): string[] {
   return Object.entries(EXCHANGE_CREDENTIALS)
     .filter(([, creds]) => creds.apiKey && creds.secret)
     .map(([name]) => name);
+}
+
+export function isAlpacaConfigured(): boolean {
+  return !!(ALPACA_CONFIG.apiKey && ALPACA_CONFIG.secret);
 }

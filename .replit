@@ -27,5 +27,5 @@ timeoutMs = 20000
 
 [userenv]
 
-[userenv.shared]
+[userenv.production]
 GEOMETRIA_PAPER = "false"

@@ -149,9 +149,13 @@ export default function Dashboard() {
         </div>
 
         <div className="flex items-center gap-3">
-          {paperTrading && (
+          {paperTrading ? (
             <Badge variant="outline" className="rounded-none uppercase tracking-wider px-3 py-1 border-yellow-500/70 text-yellow-400 bg-yellow-500/10 text-[10px]">
               ◈ PAPER
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="rounded-none uppercase tracking-wider px-3 py-1 border-green-500/70 text-green-400 bg-green-500/10 text-[10px] shadow-[0_0_8px_rgba(34,197,94,0.2)]">
+              ◈ LIVE
             </Badge>
           )}
           <div className="flex items-center gap-1.5 text-xs bg-card border border-border px-2.5 py-1.5">
